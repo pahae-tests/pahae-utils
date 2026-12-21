@@ -1,0 +1,32 @@
+
+import fs from 'fs';
+import path from 'path';
+
+export default function handler(req, res) {
+    if (req.method !== 'GET') {
+        return res.status(405).json({ error: 'Method not allowed' });
+    }
+
+    const { file } = req.query;
+
+    const files = {
+        chatd: 'chatd.c',
+        chat: 'chat.c'
+    };
+
+    if (!files[file]) {
+        return res.status(400).json({ error: 'Fichier invalide' });
+    }
+
+    const filePath = path.join(process.cwd(), files[file]);
+
+    if (!fs.existsSync(filePath)) {
+        return res.status(404).json({ error: 'Fichier introuvable' });
+    }
+
+    res.setHeader('Content-Type', 'application/octet-stream');
+    res.setHeader('Content-Disposition', `attachment; filename="${files[file]}"`);
+
+    const stream = fs.createReadStream(filePath);
+    stream.pipe(res);
+}
